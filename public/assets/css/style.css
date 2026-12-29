@@ -868,7 +868,71 @@ legend + * { clear: both; }
    15. INNER PAGE HERO, BREADCRUMBS, SIDEBAR
    ========================================================================== */
 
-.page-hero {
+
+.consultation-form {
+  max-width: 750px;
+  margin: 30px auto;
+  text-align: left;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group--full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 5px;
+  background: rgba(255,255,255,.08);
+  color: inherit;
+  font: inherit;
+}
+
+.form-group select option {
+  color: #222;
+  background: #fff;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: rgba(255,255,255,.65);
+}
+
+.consultation-form button {
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group--full {
+    grid-column: auto;
+  }
+}
+   .page-hero {
   position: relative; overflow: hidden;
   padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
   background:

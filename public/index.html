@@ -407,16 +407,61 @@
 
 <section class="section--tight cta-final" aria-labelledby="cta-title">
   <div class="container">
-    <div class="band">
-      <span class="eyebrow">Your first meeting</span>
-      <h2 id="cta-title">Book a free, confidential consultation</h2>
-      <p>No obligation. We will tell you honestly whether we can help and what it would cost.</p>
-      <div class="btn-row">
-        <a class="btn btn--accent btn--lg" href="#cta-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Book a free consultation</a>
-        <a class="btn btn--outline-light btn--lg" href="tel:+15550100142"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> (555) 010-0142</a>
+    
+<div class="band">
+  <span class="eyebrow">Your first meeting</span>
+  <h2 id="cta-title">Book a free, confidential consultation</h2>
+  <p>No obligation. Tell us a little about your case and our team will contact you to discuss how we may help.</p>
+
+  <form class="consultation-form" action="/api/consultations" method="post">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="full-name">Full name *</label>
+        <input type="text" id="full-name" name="full_name" placeholder="Your full name" required>
       </div>
-      <p class="mb-0"><small>Attorney advertising. *Personal injury cases on a contingency fee; case costs are explained in writing before you sign. Prior results do not guarantee a similar outcome. This website is general information, not legal advice, and contacting us does not create an attorney-client relationship.</small></p>
+
+      <div class="form-group">
+        <label for="email">Email address *</label>
+        <input type="email" id="email" name="email" placeholder="Your email address" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone number *</label>
+        <input type="tel" id="phone" name="phone" placeholder="Your phone number" required>
+      </div>
+
+      <div class="form-group">
+        <label for="case-type">Type of case *</label>
+        <select id="case-type" name="case_type" required>
+          <option value="">Select a case type</option>
+          <option value="Car accident">Car accident</option>
+          <option value="Truck accident">Truck accident</option>
+          <option value="Motorcycle accident">Motorcycle accident</option>
+          <option value="Slip and fall">Slip and fall</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group form-group--full">
+        <label for="case-description">Brief description of your case</label>
+        <textarea id="case-description" name="case_description" rows="4" placeholder="Tell us briefly what happened..."></textarea>
+      </div>
     </div>
+
+    <button type="submit" class="btn btn--accent btn--lg">
+      Request a free consultation
+    </button>
+
+  </form>
+
+  <p class="mb-0">
+    <small>
+      Attorney advertising. *Personal injury cases on a contingency fee; case costs are explained in writing before you sign. Prior results do not guarantee a similar outcome. This website is general information, not legal advice, and contacting us does not create an attorney-client relationship.
+    </small>
+  </p>
+</div>
+
   </div>
 </section>
 

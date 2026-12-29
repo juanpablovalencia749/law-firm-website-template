@@ -29,13 +29,37 @@ A landscaping or lawn care company? [Keystone Lite Landscaping](https://github.c
 
 ## Quick start
 
-1. Download this repository (Code > Download ZIP) and unzip it.
-2. Open `index.html` and replace the business name, phone number (`tel:` links too),
+1. Download this repository (Code > Download ZIP), unzip it, and open a terminal in the project folder.
+2. Install dependencies and start the local server:
+
+   ```powershell
+   npm install
+   npm start
+   ```
+
+3. Open http://localhost:3001 in a browser.
+4. Edit `public/index.html` and replace the business name, phone number (`tel:` links too),
    service area, hours, services and reviews with your own.
-3. Update the JSON-LD block in `<head>` with the same details, and point the
+5. Update the JSON-LD block in `<head>` with the same details, and point the
    canonical / Open Graph URLs at your domain.
-4. Upload the folder to any static host: GitHub Pages, Netlify, Cloudflare Pages or
-   plain shared hosting.
+
+The static page is in `public/index.html`, but using `npm start` is recommended because the
+project also serves the consultation form and API routes.
+
+## Upload to GitHub
+
+Create a new repository on GitHub, then run these commands in the project folder. Replace
+`YOUR-USERNAME` and `YOUR-REPOSITORY` with the repository URL you created:
+
+```powershell
+git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+git branch -M main
+git push -u origin main
+```
+
+Do not commit `.env` or real database credentials. The project currently uses GitHub Pages as
+a static preview, while `npm start` is required for the Express server and database-backed
+consultation form. Uploading to GitHub does not automatically make the database/API available.
 
 ## Need more pages?
 

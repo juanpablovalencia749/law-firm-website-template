@@ -1,8 +1,12 @@
 {
   "name": "law-firm-website-template",
   "version": "1.0.0",
-  "description": "A fast, accessible, single-page HTML/CSS site for a small law firm or solo attorney: personal\r injury, family law, wills and estates, real estate or business law, or any practice that\r books consultations.\r No framework, no build step: open `index.html`, change the words, upload the folder.",
-  "main": "index.js",
+  "private": true,
+  "description": "Single-page law firm website with an Express server and MySQL-backed consultation form.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
@@ -12,8 +16,14 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "aws-ssl-profiles": "^1.1.2",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.15"
   }
 }

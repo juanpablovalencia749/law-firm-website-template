@@ -46,20 +46,131 @@ A landscaping or lawn care company? [Keystone Lite Landscaping](https://github.c
 The static page is in `public/index.html`, but using `npm start` is recommended because the
 project also serves the consultation form and API routes.
 
-## Upload to GitHub
+## Database
 
-Create a new repository on GitHub, then run these commands in the project folder. Replace
-`YOUR-USERNAME` and `YOUR-REPOSITORY` with the repository URL you created:
+The consultation form saves to the `consultations` table. The schema is in `schema.sql`
+(database `consultation_app`, utf8mb4). Copy `.env.example` to `.env` and fill in your
+credentials; `.env` is gitignored and must never be committed.
 
-```powershell
-git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git branch -M main
-git push -u origin main
+```bash
+mysql -u root -p < schema.sql          # local MySQL (WAMP MySQL uses 3306, MariaDB 3307)
 ```
 
-Do not commit `.env` or real database credentials. The project currently uses GitHub Pages as
-a static preview, while `npm start` is required for the Express server and database-backed
-consultation form. Uploading to GitHub does not automatically make the database/API available.
+## Deploy on AWS EC2 + RDS (nginx + certbot)
+
+Requirements: an Ubuntu 24.04 EC2 instance, a MySQL 8.4 RDS instance, and a domain name
+pointed at the EC2 public IP. In production the Node app listens on `127.0.0.1:3001` and
+nginx terminates TLS on 80/443.
+
+### 1. RDS (MySQL 8.4)
+
+- Create an instance (e.g. `db.t4g.micro`), **Public access: No**, storage encryption and
+  automated backups on. Create two security groups: `rds-sg` (inbound 3306 **only** from
+  `ec2-sg`) and `ec2-sg` (inbound 22 from your IP, 80/443 from `0.0.0.0/0`).
+- In a parameter group set `require_secure_transport = ON`, so connections must use TLS.
+- Load the schema and create a least-privilege app user (run from the EC2 instance, which
+  has the `mysql` client):
+
+```bash
+mysql -h <rds-endpoint> -u admin -p < schema.sql
+```
+
+```sql
+CREATE USER 'consultation_user'@'%' IDENTIFIED BY '<strong-password>' REQUIRE SSL;
+GRANT SELECT, INSERT ON consultation_app.consultations TO 'consultation_user'@'%';
+FLUSH PRIVILEGES;
+```
+
+### 2. EC2 (Ubuntu 24.04)
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt-get install -y nodejs nginx mysql-client certbot python3-certbot-nginx
+
+sudo useradd --system --create-home --shell /usr/sbin/nologin lawfirm
+sudo mkdir -p /opt/lawfirm && sudo chown lawfirm:lawfirm /opt/lawfirm
+sudo -u lawfirm git clone <your-repo-url> /opt/lawfirm/app
+cd /opt/lawfirm/app && npm ci --omit=dev
+
+sudo -u lawfirm tee /opt/lawfirm/app/.env > /dev/null <<'EOF'
+DB_HOST=<rds-endpoint>
+DB_PORT=3306
+DB_USER=consultation_user
+DB_PASSWORD=<strong-password>
+DB_NAME=consultation_app
+DB_SSL=true
+HOST=127.0.0.1
+PORT=3001
+NODE_ENV=production
+EOF
+sudo chmod 600 /opt/lawfirm/app/.env
+```
+
+`/etc/systemd/system/lawfirm.service`:
+
+```ini
+[Unit]
+Description=Law firm website (Express + MySQL)
+After=network.target
+
+[Service]
+Type=simple
+User=lawfirm
+Group=lawfirm
+WorkingDirectory=/opt/lawfirm/app
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now lawfirm
+sudo systemctl status lawfirm
+```
+
+`/etc/nginx/sites-available/lawfirm` (replace `your-domain.com` in both `server_name`
+lines and in the certbot command):
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name your-domain.com www.your-domain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/lawfirm /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d your-domain.com -d www.your-domain.com
+```
+
+### 3. Verify
+
+```bash
+curl -s http://127.0.0.1:3001/api/status       # {"success":true,...}
+curl -s http://127.0.0.1:3001/api/db-status    # {"success":true,...}  (requires .env + RDS)
+```
+
+Then open `https://your-domain.com`, submit the form, confirm the redirect to
+`/success.html` and that a row appears in `consultation_app.consultations`. The form is
+rate-limited to 5 submissions per 15 minutes per IP and has a hidden honeypot field.
+
+Do not commit `.env` or real database credentials.
 
 ## Need more pages?
 

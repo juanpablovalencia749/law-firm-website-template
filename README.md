@@ -89,8 +89,3 @@ drawn for this template.
 
 Built with Claude, an AI model by Anthropic, for Stephen Psaradellis. Open an issue for
 bugs or questions.
-
-## Licence
-
-MIT, see `LICENSE`. Use it for your own site or for a client's; the footer credit link is
-optional.
